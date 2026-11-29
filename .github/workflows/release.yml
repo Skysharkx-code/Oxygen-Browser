@@ -108,7 +108,9 @@ jobs:
     name: Build Windows (.exe NSIS & Portable .zip)
     needs: verify-and-test
     runs-on: windows-2022
-    shell: pwsh
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - name: Checkout Oxygen Browser repository
         uses: actions/checkout@v4
