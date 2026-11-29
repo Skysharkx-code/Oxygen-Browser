@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>О браузере Oxygen Browser</title>
+  <style>
+    body {
+      background: #0F172A; color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;
+    }
+    .about-card {
+      max-width: 620px; width: 100%; background: #18181B;
+      border: 1px solid rgba(148,163,184,0.2); border-radius: 18px; padding: 32px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(16,185,129,0.16); color: #10B981; margin-bottom: 16px;
+    }
+    p { color: #CBD5E1; font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
+    .meta {
+      background: rgba(15,23,42,0.7); border-radius: 12px; padding: 14px 16px;
+      font-size: 13px; color: #94A3B8; margin: 16px 0;
+    }
+    a { color: #06B6D4; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="about-card">
+    <div class="header">
+      <img src="icon128.png" width="64" height="64" alt="Oxygen Browser Logo" />
+      <div>
+        <h1 style="font-size:24px;">Oxygen Browser</h1>
+        <div style="color:#10B981;font-weight:600;font-size:14px;">Версия 1.0.0 (64-бит)</div>
+      </div>
+    </div>
+    <span class="pill">Mozilla Gecko / Quantum / WebRender / SpiderMonkey</span>
+    <p>
+      Oxygen Browser — независимый быстрый и приватный веб-браузер, построенный на базе открытого движка
+      <strong>Mozilla Firefox ESR 153.8.0</strong> (тег <code>FIREFOX_153_8_0esr_RELEASE</code>).
+    </p>
+    <div class="meta">
+      <div>• Лицензия исходного кода: <strong>Mozilla Public License 2.0 (MPL-2.0)</strong></div>
+      <div>• Изолированный профиль пользователя: <strong>Oxygen Browser</strong> (не пересекается с Firefox)</div>
+      <div>• Телеметрия по умолчанию: <strong>Отключена</strong></div>
+    </div>
+    <p style="font-size:12px;color:#94A3B8;">
+      Oxygen Browser является независимым форком с открытым исходным кодом и не аффилирован с Mozilla Corporation.
+    </p>
+    <div style="margin-top:20px;display:flex;gap:16px;">
+      <a href="newtab.html">← На стартовую страницу</a>
+      <a href="settings.html">Открыть настройки</a>
+    </div>
+  </div>
+</body>
+</html>

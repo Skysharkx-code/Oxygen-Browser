@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000005 Mon Sep 17 00:00:00 +0000
+Subject: [PATCH 5/5] SessionStore / Tabbrowser: Connect Oxygen MemorySaver to nsITabUnloader
+
+---
+ browser/base/content/tabbrowser.js | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/browser/base/content/tabbrowser.js b/browser/base/content/tabbrowser.js
+--- a/browser/base/content/tabbrowser.js
++++ b/browser/base/content/tabbrowser.js
+@@ -1840,6 +1840,24 @@ var gBrowser = {
+   _initOxygenMemorySaver() {
+     const enabled = Services.prefs.getBoolPref("oxygen.memory_saver.enabled", true);
+     if (!enabled) return;
++    const idleSec = Services.prefs.getIntPref("oxygen.memory_saver.idle_seconds", 1800);
++    setInterval(() => {
++      const now = Date.now();
++      for (const tab of this.tabs) {
++        if (tab.selected || tab.pinned || tab.soundPlaying || tab.discarded) continue;
++        if ((now - tab.lastAccessed) / 1000 >= idleSec) {
++          this.discardBrowser(tab);
++        }
++      }
++    }, 60_000);
+   },
+ };
+-- 
+2.47.0

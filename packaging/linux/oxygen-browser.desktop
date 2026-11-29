@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Name=Oxygen Browser
+GenericName=Web Browser
+Comment=Lightweight privacy-first browser powered by Mozilla Gecko
+Exec=oxygen-browser %u
+Terminal=false
+X-MultipleArgs=false
+Type=Application
+Icon=oxygen-browser
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=oxygen-browser
+StartupNotify=true

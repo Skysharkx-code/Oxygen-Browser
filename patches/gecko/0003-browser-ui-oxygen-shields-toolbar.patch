@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000003 Mon Sep 17 00:00:00 +0000
+Subject: [PATCH 3/5] Browser UI: Add Oxygen Shields toolbar widget and CustomizableUI placement
+
+---
+ browser/components/customizableui/CustomizableUI.sys.mjs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
+--- a/browser/components/customizableui/CustomizableUI.sys.mjs
++++ b/browser/components/customizableui/CustomizableUI.sys.mjs
+@@ -265,6 +265,16 @@ var CustomizableUIInternal = {
+       "urlbar-container",
+       "spring",
+       "save-to-pocket-button",
++      "oxygen-shields-button",
+       "downloads-button",
+       "fxa-toolbar-menu-button",
+     ];
++
++    this.createWidget({
++      id: "oxygen-shields-button",
++      type: "button",
++      defaultArea: CustomizableUI.AREA_NAVBAR,
++      label: "Oxygen Shields",
++      tooltiptext: "Oxygen Shields — Ad, Tracker & Fingerprint Protection",
++    });
+   },
+-- 
+2.47.0

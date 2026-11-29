@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000002 Mon Sep 17 00:00:00 2001
+From: Oxygen Browser Engineering <dev@oxygenbrowser.org>
+Date: Sun, 29 Nov 2026 12:05:00 +0000
+Subject: [PATCH 2/5] Necko: Hook OxygenNeckoChannelObserver::OnModifyRequest into nsHttpChannel
+
+---
+ netwerk/protocol/http/nsHttpChannel.cpp | 34 +++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsHttpChannel.cpp
+--- a/netwerk/protocol/http/nsHttpChannel.cpp
++++ b/netwerk/protocol/http/nsHttpChannel.cpp
+@@ -62,6 +62,10 @@
+ #include "nsIHttpChannelAuthProvider.h"
+ #include "nsNetUtil.h"
+ 
++#ifdef MOZ_OXYGEN_BROWSER
++#include "oxygen/browser/net/oxygen_necko_channel_observer.h"
++#endif
++
+ namespace mozilla {
+ namespace net {
+ 
+@@ -6120,6 +6124,36 @@ nsHttpChannel::AsyncOpen(nsIStreamListener* aListener) {
+   MOZ_ASSERT(NS_IsMainThread());
+ 
++#ifdef MOZ_OXYGEN_BROWSER
++  {
++    static oxygen::net::AdBlockEngine sAdblock;
++    static oxygen::privacy::TrackerProtectionEngine sTracker;
++    static oxygen::security::OxygenSecurityManager sSecurity;
++    static oxygen::net::OxygenNeckoChannelObserver sObserver(sAdblock, sTracker, sSecurity);
++
++    nsAutoCString spec, refHost;
++    if (mURI) { mURI->GetSpec(spec); }
++    if (mReferrer) { mReferrer->GetHost(refHost); }
++    bool isTopLevel = (mLoadInfo && mLoadInfo->GetExternalContentPolicyType() ==
++                       ExtContentPolicy::TYPE_DOCUMENT);
++    auto decision = sObserver.OnModifyRequest(spec.get(), refHost.get(), !isTopLevel, isTopLevel);
++    if (decision.cancel_channel) {
++      Cancel(static_cast<nsresult>(decision.nsresult_abort_code));
++      return static_cast<nsresult>(decision.nsresult_abort_code);
++    }
++    for (const auto& [hdrName, hdrVal] : decision.request_headers) {
++      SetRequestHeader(nsDependentCString(hdrName.c_str()),
++                       nsDependentCString(hdrVal.c_str()), false);
++    }
++  }
++#endif
++
+   if (mCanceled) {
+     return mStatus;
+   }
+-- 
+2.47.0

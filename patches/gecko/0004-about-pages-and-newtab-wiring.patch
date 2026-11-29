@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000004 Mon Sep 17 00:00:00 +0000
+Subject: [PATCH 4/5] AboutRedirector: Route about:oxygen, about:newtab, and about:preferences
+
+---
+ browser/components/about/AboutRedirector.cpp | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -112,6 +112,20 @@ static const RedirEntry kRedirMap[] = {
+     {"welcome", "chrome://browser/content/aboutWelcome.xhtml",
+      nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+          nsIAboutModule::ALLOW_SCRIPT},
++    {"oxygen", "chrome://branding/content/about.html",
++     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
++         nsIAboutModule::ALLOW_SCRIPT},
++    {"oxygen-newtab", "chrome://branding/content/newtab.html",
++     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
++         nsIAboutModule::ALLOW_SCRIPT},
++    {"oxygen-settings", "chrome://branding/content/settings.html",
++     nsIAboutModule::ALLOW_SCRIPT},
+ };
+-- 
+2.47.0

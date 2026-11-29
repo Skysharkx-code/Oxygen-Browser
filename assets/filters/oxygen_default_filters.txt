@@ -1,0 +1,39 @@
+! Title: Oxygen Browser Built-in EasyList + EasyPrivacy + RU AdList Core
+! Version: 2026.11.29
+! License: GPL-3.0 / CC-BY-SA-3.0 (EasyList compatible)
+||doubleclick.net^
+||googlesyndication.com^
+||googleadservices.com^
+||google-analytics.com^
+||googletagmanager.com^
+||facebook.net^
+||connect.facebook.net^
+||ads-twitter.com^
+||analytics.tiktok.com^
+||mc.yandex.ru^
+||an.yandex.ru^
+||adfox.ru^
+||top-fwz1.mail.ru^
+||counter.yadro.ru^
+||criteo.com^
+||taboola.com^
+||outbrain.com^
+||scorecardresearch.com^
+||hotjar.com^
+||mixpanel.com^
+||segment.io^
+||amplitude.com^
+||pubmatic.com^
+||rubiconproject.com^
+||openx.net^
+||adnxs.com^
+/pagead/js/adsbygoogle.js
+/gtag/js?id=
+/analytics.js
+/metrika/tag.js
+##.ad-banner
+##.adsbygoogle
+##[data-ad-slot]
+##[data-ad-unit]
+##.sponsored-content
+##.yandex-direct

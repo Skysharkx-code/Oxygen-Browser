@@ -1,0 +1,185 @@
+name: Release Oxygen Browser
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      gecko_tag:
+        description: 'Mozilla Firefox ESR upstream tag'
+        required: false
+        default: 'FIREFOX_153_8_0esr_RELEASE'
+      prerelease:
+        description: 'Mark GitHub Release as pre-release'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  OXYGEN_VERSION: 1.0.0
+  GECKO_TAG: ${{ github.event.inputs.gecko_tag || 'FIREFOX_153_8_0esr_RELEASE' }}
+
+jobs:
+  verify-and-test:
+    name: Verify Tree & C++20 Unit Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Oxygen Browser repository
+        uses: actions/checkout@v4
+
+      - name: Install build and SQLite dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ libsqlite3-dev python3
+
+      - name: Verify repository manifest & structure
+        run: python3 scripts/verify_tree.py
+
+      - name: Build and run Oxygen C++20 test suites
+        run: bash scripts/run_tests.sh
+
+  build-linux-packages:
+    name: Build Linux (.deb, .rpm, .AppImage)
+    needs: verify-and-test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Oxygen Browser repository
+        uses: actions/checkout@v4
+
+      - name: Install Gecko & Linux packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential python3 python3-pip python3-dev \
+            pkg-config libgtk-3-dev libdbus-glib-1-dev libasound2-dev \
+            libsqlite3-dev libnss3-dev libx11-xcb-dev libxt-dev \
+            nasm yasm nodejs rustc cargo cbindgen clang llvm lld \
+            rpm dpkg-dev desktop-file-utils file wget fuse libfuse2
+
+      - name: Cache Mozilla Gecko ESR source
+        uses: actions/cache@v4
+        with:
+          path: gecko-src
+          key: gecko-${{ env.GECKO_TAG }}-linux-x64
+
+      - name: Fetch Mozilla Gecko ESR baseline
+        run: bash scripts/fetch_gecko.sh "${GECKO_TAG}" gecko-src
+
+      - name: Apply Oxygen patches & sync modules
+        run: bash scripts/apply_patches.sh gecko-src
+
+      - name: Build Oxygen Browser (Linux x86_64)
+        run: bash scripts/build.sh gecko-src linux-x64
+
+      - name: Package Gecko distribution archive
+        run: bash scripts/package.sh gecko-src
+
+      - name: Build .deb package
+        run: |
+          ln -sfn gecko-src/obj-oxygen-release obj-oxygen-release
+          bash packaging/linux/build-deb.sh
+
+      - name: Build .rpm package
+        run: |
+          bash packaging/linux/build-rpm.sh
+          cp build-rpm/RPMS/x86_64/*.rpm ./
+
+      - name: Build .AppImage package
+        run: |
+          bash packaging/linux/build-appimage.sh
+          wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
+          chmod +x /tmp/appimagetool
+          ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run OxygenBrowser.AppDir "OxygenBrowser-${OXYGEN_VERSION}-x86_64.AppImage"
+
+      - name: Upload Linux release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxygen-linux-x86_64
+          path: |
+            oxygen-browser_*.deb
+            oxygen-browser-*.rpm
+            OxygenBrowser-*-x86_64.AppImage
+
+  build-windows-installer:
+    name: Build Windows (.exe NSIS & Portable .zip)
+    needs: verify-and-test
+    runs-on: windows-2022
+    shell: pwsh
+    steps:
+      - name: Checkout Oxygen Browser repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache Mozilla Gecko ESR source
+        uses: actions/cache@v4
+        with:
+          path: gecko-src
+          key: gecko-${{ env.GECKO_TAG }}-windows-x64
+
+      - name: Fetch Mozilla Gecko ESR baseline
+        shell: bash
+        run: bash scripts/fetch_gecko.sh "${GECKO_TAG}" gecko-src
+
+      - name: Apply Oxygen patches & sync modules
+        shell: bash
+        run: bash scripts/apply_patches.sh gecko-src
+
+      - name: Build Oxygen Browser (Windows x64)
+        run: ./scripts/build.ps1 -GeckoDir "$PWD\gecko-src" -Mozconfig "windows-x64.mozconfig"
+
+      - name: Build Windows NSIS .exe installer & portable .zip
+        run: ./scripts/package.ps1 -GeckoDir "$PWD\gecko-src" -BuildPortableZip
+
+      - name: Collect Windows artifacts
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-win | Out-Null
+          Copy-Item "gecko-src\obj-oxygen-release\dist\install\sea\*.exe" dist-win\
+          Copy-Item "gecko-src\obj-oxygen-release\dist\*.zip" dist-win\
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxygen-windows-x64
+          path: dist-win/*
+
+  publish-release:
+    name: Publish GitHub Release & SHA-256 Checksums
+    needs:
+      - build-linux-packages
+      - build-windows-installer
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-artifacts
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Oxygen Browser ${{ github.ref_name }} (Firefox ESR 153.8.0)
+          prerelease: ${{ github.event.inputs.prerelease || false }}
+          generate_release_notes: true
+          files: |
+            release-artifacts/*.exe
+            release-artifacts/*.zip
+            release-artifacts/*.rpm
+            release-artifacts/*.deb
+            release-artifacts/*.AppImage
+            release-artifacts/SHA256SUMS.txt

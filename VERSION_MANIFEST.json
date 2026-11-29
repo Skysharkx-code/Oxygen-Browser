@@ -1,0 +1,23 @@
+{
+  "product_name": "Oxygen Browser",
+  "oxygen_version": "1.0.0",
+  "engine_family": "Mozilla Gecko / Quantum / WebRender / SpiderMonkey",
+  "upstream_base": {
+    "project": "Mozilla Firefox ESR",
+    "branch": "esr153",
+    "version": "153.8.0esr",
+    "release_date": "2026-11-24",
+    "git_tags": [
+      "FIREFOX_153_8_0esr_RELEASE",
+      "FIREFOX_153_8_0esr_BUILD1"
+    ],
+    "source_tarball": "https://archive.mozilla.org/pub/firefox/releases/153.8.0esr/source/firefox-153.8.0esr.source.tar.xz",
+    "next_scheduled_esr": {
+      "version": "153.9.0esr",
+      "date": "2026-12-08"
+    },
+    "esr153_eol_date": "2027-09-21"
+  },
+  "license": "MPL-2.0",
+  "telemetry_enabled_by_default": false
+}

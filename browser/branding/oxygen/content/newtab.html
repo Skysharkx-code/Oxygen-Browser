@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oxygen Browser — Новая вкладка</title>
+  <style>
+    :root {
+      --bg-primary: #0F172A;
+      --bg-surface: rgba(24, 24, 27, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --accent-emerald: #10B981;
+      --accent-cyan: #06B6D4;
+      --wp-scale: 1.0;
+      --wp-blur: 0px;
+      --wp-dim: 0.35;
+      --wp-fit: cover;
+    }
+    html[data-theme="amoled"] {
+      --bg-primary: #000000;
+      --bg-surface: rgba(9, 9, 11, 0.86);
+    }
+    html[data-theme="light"] {
+      --bg-primary: #F1F5F9;
+      --bg-surface: rgba(255, 255, 255, 0.85);
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #wallpaper-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    #wallpaper-img, #wallpaper-video {
+      width: 100%; height: 100%;
+      object-fit: var(--wp-fit);
+      transform: scale(var(--wp-scale));
+      filter: blur(var(--wp-blur));
+      display: none;
+    }
+    #wallpaper-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, var(--wp-dim)); }
+    header, main, footer { position: relative; z-index: 2; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; letter-spacing: 0.4px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .brand-badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill-btn {
+      background: var(--bg-surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle); color: var(--text-primary);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .pill-btn:hover { border-color: var(--accent-emerald); }
+    main {
+      max-width: 780px; width: 100%; margin: 0 auto; padding: 24px 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 26px;
+    }
+    .clock { font-size: 56px; font-weight: 700; letter-spacing: -1.5px; }
+    .search-box {
+      width: 100%; background: var(--bg-surface); backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle); border-radius: 16px;
+      padding: 6px 8px 6px 14px; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .search-box select {
+      background: transparent; color: var(--accent-cyan); border: none;
+      font-weight: 600; font-size: 13px; outline: none; cursor: pointer;
+    }
+    .search-box input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text-primary); font-size: 15px; padding: 10px 4px;
+    }
+    .search-submit {
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));
+      color: #041311; border: none; border-radius: 11px;
+      padding: 10px 18px; font-weight: 700; cursor: pointer;
+    }
+    .shields-bar {
+      width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .stat-card {
+      background: var(--bg-surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .stat-value { font-size: 20px; font-weight: 700; color: var(--accent-emerald); }
+    .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+    .dials-grid {
+      width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px;
+    }
+    .dial {
+      background: var(--bg-surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 14px 10px; text-align: center; text-decoration: none; color: var(--text-primary);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .dial:hover { border-color: var(--accent-cyan); transform: translateY(-2px); }
+    .dial-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,182,212,0.22));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: var(--accent-emerald);
+    }
+    .dial-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+    #wp-drawer {
+      position: fixed; right: 20px; bottom: 20px; width: 350px; z-index: 10;
+      background: var(--bg-surface); backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle); border-radius: 16px; padding: 18px;
+      display: none; flex-direction: column; gap: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    #wp-drawer.open { display: flex; }
+    .drawer-row { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+    footer {
+      padding: 14px 28px; display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div id="wallpaper-layer">
+    <img id="wallpaper-img" alt="Custom Wallpaper" />
+    <video id="wallpaper-video" loop muted playsinline></video>
+    <div id="wallpaper-dim"></div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <img src="icon64.png" alt="Oxygen Logo" />
+      <span>OXYGEN BROWSER</span>
+      <span class="brand-badge">Gecko / ESR 153.8.0</span>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="lang-toggle">RU / EN</button>
+      <button class="pill-btn" id="theme-toggle">Тема: Dark</button>
+      <button class="pill-btn" id="wallpaper-drawer-btn">Обои</button>
+      <a class="pill-btn" href="settings.html">Настройки</a>
+      <a class="pill-btn" href="about.html">О браузере</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="clock" id="clock">00:00</div>
+
+    <form class="search-box" id="search-form">
+      <select id="search-engine" aria-label="Search Engine">
+        <option value="https://www.google.com/search?q=">Google</option>
+        <option value="https://www.bing.com/search?q=">Bing</option>
+        <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+        <option value="https://www.perplexity.ai/search?q=">Perplexity AI</option>
+      </select>
+      <input type="text" id="search-input" placeholder="Поиск в интернете или ввод URL..." autocomplete="off" />
+      <button type="submit" class="search-submit" id="search-btn">Найти</button>
+    </form>
+
+    <div class="shields-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-ads">1 482</div>
+        <div class="stat-label" data-i18n="ads_blocked">Рекламы и трекеров заблокировано</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">HTTPS-First</div>
+        <div class="stat-label" data-i18n="https_status">Total Cookie Protection + Sec-GPC</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-ram">Balanced</div>
+        <div class="stat-label" data-i18n="ram_status">Gecko Fission + Memory Saver</div>
+      </div>
+    </div>
+
+    <div class="dials-grid" id="dials-grid"></div>
+  </main>
+
+  <aside id="wp-drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:14px;">Пользовательские обои</strong>
+      <button class="pill-btn" id="close-drawer-btn" style="padding:4px 10px;">✕</button>
+    </div>
+    <div class="drawer-row">
+      <label>Локальный файл (PNG, JPG, GIF, MP4):</label>
+      <input type="file" id="wp-file-input" accept=".png,.jpg,.jpeg,.gif,.mp4,image/png,image/jpeg,image/gif,video/mp4" />
+    </div>
+    <div class="drawer-row">
+      <label>Масштаб: <span id="scale-val">1.0</span>x</label>
+      <input type="range" id="wp-scale" min="0.8" max="1.6" step="0.05" value="1.0" />
+    </div>
+    <div class="drawer-row">
+      <label>Затемнение: <span id="dim-val">35</span>%</label>
+      <input type="range" id="wp-dim" min="0" max="85" step="5" value="35" />
+    </div>
+    <div class="drawer-row">
+      <label>Размытие: <span id="blur-val">0</span>px</label>
+      <input type="range" id="wp-blur" min="0" max="24" step="1" value="0" />
+    </div>
+    <div class="drawer-row">
+      <label>Позиционирование:</label>
+      <select id="wp-fit">
+        <option value="cover">Cover (заполнение)</option>
+        <option value="contain">Contain (целиком)</option>
+        <option value="fill">Fill (растянуть)</option>
+      </select>
+    </div>
+    <label style="font-size:12px;display:flex;align-items:center;gap:8px;">
+      <input type="checkbox" id="wp-anim" checked /> Воспроизводить живые обои (пауза при скрытии вкладки / Reduced Motion)
+    </label>
+    <button class="pill-btn" id="wp-remove-btn" style="justify-content:center;">Сбросить обои</button>
+  </aside>
+
+  <footer>
+    <span>Oxygen Browser v1.0.0 — Independent Gecko / Firefox ESR 153.8.0 Fork (MPL-2.0)</span>
+    <span>Телеметрия отключена по умолчанию</span>
+  </footer>
+
+  <script>
+    const defaultDials = [
+      { title: "Mozilla Docs", url: "https://developer.mozilla.org/" },
+      { title: "GitHub", url: "https://github.com/" },
+      { title: "DuckDuckGo", url: "https://duckduckgo.com/" },
+      { title: "Perplexity", url: "https://www.perplexity.ai/" },
+      { title: "Wikipedia", url: "https://ru.wikipedia.org/" },
+      { title: "Настройки", url: "settings.html" }
+    ];
+
+    function renderBookmarks() {
+      const grid = document.getElementById("dials-grid");
+      grid.innerHTML = "";
+      defaultDials.forEach(d => {
+        const a = document.createElement("a");
+        a.className = "dial";
+        a.href = d.url;
+        a.innerHTML = `<div class="dial-icon">${d.title[0].toUpperCase()}</div><div class="dial-title">${d.title}</div>`;
+        grid.appendChild(a);
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent =
+        String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    }
+    setInterval(updateClock, 1000);
+
+    const themes = ["dark", "amoled", "light"];
+    let themeIdx = themes.indexOf(localStorage.getItem("oxygen_theme") || "dark");
+    if (themeIdx < 0) themeIdx = 0;
+
+    function applyTheme() {
+      const t = themes[themeIdx];
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("oxygen_theme", t);
+      document.getElementById("theme-toggle").textContent = "Тема: " + t.toUpperCase();
+    }
+    document.getElementById("theme-toggle").onclick = () => {
+      themeIdx = (themeIdx + 1) % themes.length;
+      applyTheme();
+    };
+
+    let lang = localStorage.getItem("oxygen_lang") || "ru";
+    function applyLang() {
+      document.documentElement.lang = lang;
+      localStorage.setItem("oxygen_lang", lang);
+      document.getElementById("search-input").placeholder =
+        lang === "ru" ? "Поиск в интернете или ввод URL..." : "Search the web or enter URL...";
+      document.getElementById("search-btn").textContent = lang === "ru" ? "Найти" : "Search";
+    }
+    document.getElementById("lang-toggle").onclick = () => {
+      lang = lang === "ru" ? "en" : "ru";
+      applyLang();
+    };
+
+    document.getElementById("search-form").onsubmit = (e) => {
+      e.preventDefault();
+      const q = document.getElementById("search-input").value.trim();
+      if (!q) return;
+      if (/^https?:\/\//i.test(q)) {
+        window.location.href = q;
+      } else if (q.includes(".") && !q.includes(" ")) {
+        window.location.href = "https://" + q;
+      } else {
+        const engine = document.getElementById("search-engine").value;
+        window.location.href = engine + encodeURIComponent(q);
+      }
+    };
+
+    const drawer = document.getElementById("wp-drawer");
+    document.getElementById("wallpaper-drawer-btn").onclick = () => drawer.classList.add("open");
+    document.getElementById("close-drawer-btn").onclick = () => drawer.classList.remove("open");
+
+    const wpImg = document.getElementById("wallpaper-img");
+    const wpVideo = document.getElementById("wallpaper-video");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function syncVideoPlayback() {
+      const allowAnim = document.getElementById("wp-anim").checked && !reducedMotion && !document.hidden;
+      if (wpVideo.style.display === "block") {
+        if (allowAnim) wpVideo.play().catch(() => {});
+        else wpVideo.pause();
+      }
+    }
+    document.addEventListener("visibilitychange", syncVideoPlayback);
+    document.getElementById("wp-anim").onchange = syncVideoPlayback;
+
+    document.getElementById("wp-file-input").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      if (file.type === "video/mp4" || file.name.toLowerCase().endsWith(".mp4")) {
+        wpImg.style.display = "none";
+        wpVideo.src = url;
+        wpVideo.style.display = "block";
+        syncVideoPlayback();
+      } else {
+        wpVideo.pause();
+        wpVideo.style.display = "none";
+        wpImg.src = url;
+        wpImg.style.display = "block";
+      }
+    };
+
+    document.getElementById("wp-scale").oninput = (e) => {
+      document.getElementById("scale-val").textContent = e.target.value;
+      document.documentElement.style.setProperty("--wp-scale", e.target.value);
+    };
+    document.getElementById("wp-dim").oninput = (e) => {
+      document.getElementById("dim-val").textContent = e.target.value;
+      document.documentElement.style.setProperty("--wp-dim", (e.target.value / 100).toFixed(2));
+    };
+    document.getElementById("wp-blur").oninput = (e) => {
+      document.getElementById("blur-val").textContent = e.target.value;
+      document.documentElement.style.setProperty("--wp-blur", e.target.value + "px");
+    };
+    document.getElementById("wp-fit").onchange = (e) => {
+      document.documentElement.style.setProperty("--wp-fit", e.target.value);
+    };
+    document.getElementById("wp-remove-btn").onclick = () => {
+      wpImg.style.display = "none";
+      wpVideo.pause();
+      wpVideo.style.display = "none";
+    };
+
+    applyLang();
+    applyTheme();
+    renderBookmarks();
+    updateClock();
+  </script>
+</body>
+</html>

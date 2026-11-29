@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oxygen Browser — Настройки и диагностика (Gecko / ESR 153.8.0)</title>
+  <style>
+    :root {
+      --bg: #0F172A; --card: #18181B; --border: rgba(148,163,184,0.18);
+      --text: #F8FAFC; --muted: #94A3B8; --accent: #10B981; --cyan: #06B6D4;
+    }
+    html[data-theme="amoled"] { --bg: #000000; --card: #09090B; }
+    html[data-theme="light"] { --bg: #F1F5F9; --card: #FFFFFF; --text: #0F172A; --muted: #475569; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    nav { width: 270px; border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; }
+    nav h2 { font-size: 16px; margin-bottom: 14px; color: var(--accent); padding: 0 10px; display: flex; align-items: center; gap: 8px; }
+    nav button {
+      background: transparent; border: none; color: var(--text); text-align: left;
+      padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 14px;
+    }
+    nav button.active, nav button:hover { background: rgba(16,185,129,0.14); color: var(--accent); font-weight: 600; }
+    main { flex: 1; padding: 32px 40px; max-width: 900px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    h1 { font-size: 22px; margin-bottom: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; margin-bottom: 16px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); gap: 16px; }
+    .row:last-child { border-bottom: none; }
+    select, input[type="text"] {
+      background: rgba(15,23,42,0.6); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px;
+    }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(16,185,129,0.16); color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <h2><img src="icon64.png" width="22" height="22" alt="" /> OXYGEN SETTINGS</h2>
+    <button class="active" data-tab="personalization">Персонализация и темы</button>
+    <button data-tab="privacy">AdBlock и Приватность</button>
+    <button data-tab="security">Безопасность Gecko</button>
+    <button data-tab="performance">Производительность и RAM</button>
+    <button data-tab="extensions">Расширения (MV2 / MV3)</button>
+    <button data-tab="search">Поисковые системы</button>
+    <button data-tab="updates">Обновления и ESR 153.8.0</button>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:10px;">
+      <a href="newtab.html" style="color:var(--muted);text-decoration:none;">← Стартовая страница</a>
+      <a href="about.html" style="color:var(--cyan);text-decoration:none;">О браузере Oxygen</a>
+    </div>
+  </nav>
+  <main>
+    <section class="panel active" id="tab-personalization">
+      <h1>Персонализация, темы и Force Dark Mode</h1>
+      <div class="card">
+        <div class="row">
+          <div><strong>Тема интерфейса</strong><div style="font-size:12px;color:var(--muted)">Light, Dark, AMOLED Black (#000000) или системная</div></div>
+          <select id="set-theme">
+            <option value="dark">Dark Theme</option>
+            <option value="amoled">AMOLED Black (#000000)</option>
+            <option value="light">Light Theme</option>
+          </select>
+        </div>
+        <div class="row">
+          <div><strong>Force Dark Mode для веб-сайтов</strong><div style="font-size:12px;color:var(--muted)">Инъекция prefers-color-scheme: dark и адаптивная инверсия в движке Gecko</div></div>
+          <select id="set-forcedark">
+            <option value="off">Выключен</option>
+            <option value="auto">Автоматически</option>
+            <option value="hsl">Enabled (Adaptive Color Scheme)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-privacy">
+      <h1>AdBlock Engine &amp; Tracker Protection</h1>
+      <div class="card">
+        <div class="row"><span>Встроенный AdBlock (EasyList + EasyPrivacy + RU AdList)</span><input type="checkbox" checked /></div>
+        <div class="row"><span>Косметическая фильтрация элементов (CSS-инъекция)</span><input type="checkbox" checked /></div>
+        <div class="row"><span>Очистка трекинг-параметров (utm_*, fbclid, gclid, yclid)</span><input type="checkbox" checked /></div>
+        <div class="row"><span>Total Cookie Protection (dFPI cookieBehavior = 5)</span><span class="badge">Активно</span></div>
+        <div class="row"><span>Global Privacy Control (Sec-GPC: 1)</span><input type="checkbox" checked /></div>
+        <div class="row"><span>Телеметрия и отправка аналитики (выключена по умолчанию)</span><input type="checkbox" /></div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-security">
+      <h1>Безопасность движка Gecko</h1>
+      <div class="card">
+        <div class="row"><span>HTTPS-First Mode (повышение HTTP → HTTPS)</span><input type="checkbox" checked /></div>
+        <div class="row"><span>Предупреждения об опасных загрузках (.exe, .msi, .rpm, .deb, .sh)</span><input type="checkbox" checked /></div>
+        <div class="row"><span>Fission Site Isolation (строгая изоляция процессов сайтов)</span><span class="badge">Защищено</span></div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-performance">
+      <h1>Memory Saver &amp; RAM Optimization</h1>
+      <div class="card">
+        <div class="row">
+          <span>Режим экономии памяти</span>
+          <select id="set-ram-mode">
+            <option value="balanced">Balanced Mode</option>
+            <option value="memory_saver">Memory Saver Mode</option>
+            <option value="low_memory">Low Memory Mode (макс. экономия RAM)</option>
+            <option value="performance">Performance Mode</option>
+          </select>
+        </div>
+        <div class="row"><span>Рекомендуемый лимит дискового/RAM кэша</span><strong id="cache-limit">256 МБ</strong></div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-extensions">
+      <h1>Расширения WebExtensions (MV2 / MV3 и совместимость Chrome)</h1>
+      <div class="card">
+        <div class="row"><span>Нативная поддержка Firefox WebExtensions (Manifest V2 и V3)</span><span class="badge">Включено</span></div>
+        <div class="row"><span>Проверка совместимости распакованных расширений Chrome (.crx / ZIP)</span><span class="badge">Авто-диагностика API</span></div>
+        <div class="row"><span>Неподдерживаемые Chrome-only API (offscreen, sidePanel, debugger)</span><span style="color:var(--muted);font-size:12px;">Честное предупреждение при установке</span></div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-search">
+      <h1>Поисковые системы</h1>
+      <div class="card">
+        <div class="row">
+          <span>Поиск по умолчанию</span>
+          <select id="set-search-engine">
+            <option value="google">Google</option>
+            <option value="bing">Bing</option>
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="perplexity">Perplexity AI</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-updates">
+      <h1>Oxygen Update System &amp; Upstream Firefox ESR</h1>
+      <div class="card">
+        <div class="row"><span>Версия Oxygen Browser</span><strong>1.0.0 (Stable)</strong></div>
+        <div class="row"><span>Базовый движок</span><strong>Mozilla Gecko / Firefox ESR 153.8.0</strong></div>
+        <div class="row">
+          <span>Канал обновлений</span>
+          <select id="set-update-channel">
+            <option value="stable">Stable Channel</option>
+            <option value="beta">Beta Channel</option>
+          </select>
+        </div>
+        <div class="row"><span>Проверка SHA-256 и криптографической подписи релизов</span><span class="badge">Обязательно</span></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+    const themeSel = document.getElementById("set-theme");
+    themeSel.value = localStorage.getItem("oxygen_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", themeSel.value);
+    themeSel.onchange = () => {
+      localStorage.setItem("oxygen_theme", themeSel.value);
+      document.documentElement.setAttribute("data-theme", themeSel.value);
+    };
+    const ramSel = document.getElementById("set-ram-mode");
+    const cacheMap = { performance: "512 МБ", balanced: "256 МБ", memory_saver: "128 МБ", low_memory: "64 МБ" };
+    ramSel.onchange = () => { document.getElementById("cache-limit").textContent = cacheMap[ramSel.value]; };
+  </script>
+</body>
+</html>
