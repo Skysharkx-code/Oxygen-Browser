@@ -1,6 +1,8 @@
 #include "oxygen/browser/update/oxygen_update_manager.h"
 
+#include <algorithm>
 #include <array>
+#include <cctype>
 #include <charconv>
 
 namespace oxygen::update {
@@ -66,8 +68,14 @@ UpdateCheckResult OxygenUpdateManager::EvaluateRelease(
     return res;
   }
 
+  auto to_lower = [](std::string_view sv) {
+    std::string out(sv);
+    std::transform(out.begin(), out.end(), out.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return out;
+  };
   if (remote_release.sha256_hex.empty() ||
-      remote_release.sha256_hex != downloaded_sha256_hex) {
+      to_lower(remote_release.sha256_hex) != to_lower(downloaded_sha256_hex)) {
     res.verified = false;
     res.status_message = "Update rejected: SHA-256 package checksum mismatch.";
     return res;

@@ -129,12 +129,11 @@ BlockDecision AdBlockEngine::ShouldBlockRequest(std::string_view request_url,
     return BlockDecision::kBlockedDomain;
   }
 
-  if (is_third_party) {
-    for (const auto& pattern : url_substrings_) {
-      if (request_url.find(pattern) != std::string_view::npos) {
-        blocked_count_.fetch_add(1, std::memory_order_relaxed);
-        return BlockDecision::kBlockedUrlPattern;
-      }
+  (void)is_third_party;
+  for (const auto& pattern : url_substrings_) {
+    if (request_url.find(pattern) != std::string_view::npos) {
+      blocked_count_.fetch_add(1, std::memory_order_relaxed);
+      return BlockDecision::kBlockedUrlPattern;
     }
   }
   return BlockDecision::kAllow;

@@ -44,7 +44,7 @@ bool OxygenHistoryStore::RecordVisit(std::string_view url,
                                      std::string_view title,
                                      int64_t timestamp_ms) {
   std::lock_guard lock(mutex_);
-  if (is_incognito_) return true;
+  if (is_incognito_) return false;
   if (!db_.is_open() || url.empty()) return false;
 
   db_.Execute("BEGIN IMMEDIATE;");
