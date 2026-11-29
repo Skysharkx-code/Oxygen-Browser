@@ -1,0 +1,19 @@
+DEFINES["OXYGEN_GECKO_BUILD"] = True
+UNIFIED_SOURCES += [
+    "browser/bookmarks/oxygen_bookmarks_store.cc",
+    "browser/downloads/oxygen_download_manager.cc",
+    "browser/extensions/oxygen_webextension_manager.cc",
+    "browser/history/oxygen_history_store.cc",
+    "browser/net/adblock_engine.cc",
+    "browser/net/oxygen_necko_channel_observer.cc",
+    "browser/performance/memory_saver.cc",
+    "browser/privacy/tracker_protection.cc",
+    "browser/security/oxygen_security.cc",
+    "browser/storage/sqlite_db.cc",
+    "browser/themes/oxygen_theme_provider.cc",
+    "browser/ui/views/oxygen_shields_button.cc",
+    "browser/update/oxygen_update_manager.cc",
+    "browser/wallpapers/wallpaper_manager.cc",
+]
+LOCAL_INCLUDES += ["/"]
+FINAL_LIBRARY = "xul"

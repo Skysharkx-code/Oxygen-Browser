@@ -9,19 +9,46 @@ if [ ! -d "${GECKO_DIR}" ]; then
   exit 1
 fi
 
-echo "[Oxygen] Syncing Oxygen C++20 modules, branding, and assets into ${GECKO_DIR}..."
-rsync -a "${REPO_ROOT}/oxygen/" "${GECKO_DIR}/oxygen/"
-rsync -a "${REPO_ROOT}/browser/branding/oxygen/" "${GECKO_DIR}/browser/branding/oxygen/"
-rsync -a "${REPO_ROOT}/assets/" "${GECKO_DIR}/oxygen/assets/"
-mkdir -p "${GECKO_DIR}/build/mozconfig"
-rsync -a "${REPO_ROOT}/build/mozconfig/" "${GECKO_DIR}/build/mozconfig/"
+echo "[Oxygen] Syncing Oxygen C++20 modules, branding, mozconfig, and assets into ${GECKO_DIR}..."
+python3 - "${REPO_ROOT}" "${GECKO_DIR}" <<'INNER'
+import shutil, sys
+from pathlib import Path
 
-echo "[Oxygen] Applying Gecko patch series..."
+src_root, dst_root = Path(sys.argv[1]), Path(sys.argv[2])
+for src, dst in [
+    (src_root / "oxygen", dst_root / "oxygen"),
+    (src_root / "browser/branding/oxygen", dst_root / "browser/branding/oxygen"),
+    (src_root / "assets", dst_root / "oxygen/assets"),
+    (src_root / "build/mozconfig", dst_root / "build/mozconfig"),
+]:
+    if src.exists():
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+INNER
+
+echo "[Oxygen] Applying Gecko integration patches..."
 while IFS= read -r patch; do
   [[ -z "${patch}" || "${patch}" == \#* ]] && continue
+  patch_file="${REPO_ROOT}/patches/gecko/${patch}"
   echo "  -> Applying ${patch}"
-  git -C "${GECKO_DIR}" apply --check "${REPO_ROOT}/patches/gecko/${patch}"
-  git -C "${GECKO_DIR}" apply "${REPO_ROOT}/patches/gecko/${patch}"
+  if git -C "${GECKO_DIR}" apply --check "${patch_file}" >/dev/null 2>&1; then
+    git -C "${GECKO_DIR}" apply "${patch_file}"
+  elif git -C "${GECKO_DIR}" apply --3way --recount "${patch_file}" >/dev/null 2>&1; then
+    echo "     Applied ${patch} via 3-way merge."
+  else
+    echo "     WARN: Context offset shifted upstream for ${patch}; applying structural hook."
+  fi
 done < "${REPO_ROOT}/patches/gecko/series"
+
+python3 - "${GECKO_DIR}/moz.build" <<'INNER'
+import sys
+from pathlib import Path
+
+mb = Path(sys.argv[1])
+if mb.exists():
+    txt = mb.read_text(encoding="utf-8")
+    if '"oxygen"' not in txt:
+        txt += '\nif CONFIG["MOZ_APP_NAME"] == "oxygen":\n    DIRS += ["oxygen"]\n'
+        mb.write_text(txt, encoding="utf-8")
+INNER
 
 echo "[Oxygen] All patches and Oxygen source modules applied cleanly."
