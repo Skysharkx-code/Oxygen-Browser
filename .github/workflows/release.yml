@@ -122,6 +122,10 @@ jobs:
     name: Build Windows (.exe NSIS & Portable .zip)
     needs: verify-and-test
     runs-on: windows-2022
+    env:
+      MOZILLABUILD: C:\mozilla-build
+      MSYSTEM: MINGW64
+      CHERE_INVOKING: "1"
     defaults:
       run:
         shell: pwsh
@@ -129,15 +133,9 @@ jobs:
       - name: Checkout Oxygen Browser repository
         uses: actions/checkout@v4
 
-      - name: Setup Python 3.11 for Mozilla mach
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
       - name: Install MozillaBuild & NSIS toolchain
         run: |
           choco install -y mozilla-build nsis --no-progress
-          python -m pip install --upgrade pip setuptools wheel
           "C:\mozilla-build\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           "C:\mozilla-build\msys2\usr\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
@@ -148,7 +146,7 @@ jobs:
           path: |
             gecko-src
             ~/.mozbuild
-          key: gecko-${{ env.GECKO_TAG }}-windows-x64-v2
+          key: gecko-${{ env.GECKO_TAG }}-windows-x64-v3
 
       - name: Fetch Mozilla Gecko ESR baseline
         shell: bash
@@ -159,20 +157,18 @@ jobs:
         run: bash scripts/apply_patches.sh gecko-src
 
       - name: Bootstrap Mozilla Windows build toolchain
-        working-directory: gecko-src
-        run: python mach --no-interactive bootstrap --application-choice=browser
+        run: |
+          & "C:\mozilla-build\msys2\usr\bin\bash.exe" -l -c "cd gecko-src && python3 mach --no-interactive bootstrap --application-choice=browser --no-system-changes"
 
-      - name: Build Oxygen Browser (Windows x64)
-        run: ./scripts/build.ps1 -GeckoDir "$PWD\gecko-src" -Mozconfig "windows-x64.mozconfig"
+      - name: Build & Package Oxygen Browser (Windows x64)
+        run: |
+          & "C:\mozilla-build\msys2\usr\bin\bash.exe" -l -c "cd gecko-src && export MOZCONFIG=\$PWD/build/mozconfig/windows-x64.mozconfig && ./mach build && ./mach package && ./mach installer"
 
-      - name: Build Windows NSIS .exe installer & portable .zip
-        run: ./scripts/package.ps1 -GeckoDir "$PWD\gecko-src" -BuildPortableZip
-
-      - name: Collect Windows artifacts
+      - name: Build Windows Portable .zip & collect artifacts
         run: |
           New-Item -ItemType Directory -Force -Path dist-win | Out-Null
           Copy-Item "gecko-src\obj-oxygen-release\dist\install\sea\*.exe" dist-win\
-          Copy-Item "gecko-src\obj-oxygen-release\dist\*.zip" dist-win\
+          Compress-Archive -Path "gecko-src\obj-oxygen-release\dist\oxygen\*" -DestinationPath "dist-win\OxygenBrowser-${{ env.OXYGEN_VERSION }}-win64-portable.zip" -Force
 
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v4
