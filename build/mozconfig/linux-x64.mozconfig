@@ -13,4 +13,3 @@ ac_add_options --disable-debug-symbols
 ac_add_options --disable-webrtc
 ac_add_options --disable-geckodriver
 mk_add_options MOZ_MAKE_FLAGS="-j4"
-export MOZ_SOURCE_REPO="https://github.com/Skysharkx-code/Oxygen-Browser"
