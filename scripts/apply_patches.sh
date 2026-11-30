@@ -40,6 +40,8 @@ if base_branding.exists():
     shutil.copytree(base_branding, target_branding, dirs_exist_ok=True)
 if (src_root / "browser/branding/oxygen").exists():
     shutil.copytree(src_root / "browser/branding/oxygen", target_branding, dirs_exist_ok=True)
+if (base_branding / "moz.build").exists():
+    shutil.copy2(base_branding / "moz.build", target_branding / "moz.build")
 
 for f in target_branding.rglob("*"):
     if f.is_file() and f.suffix in {".dtd", ".ftl", ".properties", ".nsi", ".js", ".build"}:

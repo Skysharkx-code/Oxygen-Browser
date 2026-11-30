@@ -159,7 +159,7 @@ jobs:
 
       - name: Bootstrap Mozilla Windows build toolchain
         run: |
-          & "C:\mozilla-build\msys2\usr\bin\bash.exe" -l -c "bash scripts/build_windows.sh gecko-src"
+          & "C:\mozilla-build\msys2\usr\bin\bash.exe" -l -c "bash scripts/bootstrap_windows.sh gecko-src"
 
       - name: Build & Package Oxygen Browser (Windows x64)
         run: |
