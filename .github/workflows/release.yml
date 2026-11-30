@@ -159,11 +159,11 @@ jobs:
 
       - name: Bootstrap Mozilla Windows build toolchain
         run: |
-          & "C:\mozilla-build\msys2\usr\bin\bash.exe" -l -c "cd gecko-src && python3 mach --no-interactive bootstrap --application-choice=browser --no-system-changes"
+          & "C:\mozilla-build\msys2\usr\bin\bash.exe" -l -c "bash scripts/build_windows.sh gecko-src"
 
       - name: Build & Package Oxygen Browser (Windows x64)
         run: |
-          & "C:\mozilla-build\msys2\usr\bin\bash.exe" -l -c "cd gecko-src && export MOZCONFIG=\$PWD/build/mozconfig/windows-x64.mozconfig MACH_NO_TELEMETRY=1 MOZ_NOSPAM=1 PYTHONUNBUFFERED=1 && ./mach --no-interactive configure < /dev/null && ./mach --no-interactive build -v < /dev/null && ./mach --no-interactive package < /dev/null && ./mach --no-interactive installer < /dev/null"
+          & "C:\mozilla-build\msys2\usr\bin\bash.exe" -l -c "bash scripts/build_windows.sh gecko-src"
 
       - name: Build Windows Portable .zip & collect artifacts
         run: |
