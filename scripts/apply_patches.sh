@@ -51,4 +51,17 @@ if mb.exists():
         mb.write_text(txt, encoding="utf-8")
 INNER
 
+# Set implied branding options in browser/moz.configure for modern Gecko ESR
+python3 - "${GECKO_DIR}/browser/moz.configure" <<'PYEOF'
+import sys
+from pathlib import Path
+
+bmc = Path(sys.argv[1])
+if bmc.exists():
+    txt = bmc.read_text(encoding="utf-8")
+    txt = txt.replace('imply_option("MOZ_APP_VENDOR", "Mozilla")', 'imply_option("MOZ_APP_VENDOR", "Oxygen Browser")')
+    txt = txt.replace('imply_option("MOZ_DISTRIBUTION_ID", "org.mozilla")', 'imply_option("MOZ_DISTRIBUTION_ID", "org.oxygenbrowser")')
+    bmc.write_text(txt, encoding="utf-8")
+PYEOF
+
 echo "[Oxygen] All patches and Oxygen source modules applied cleanly."
