@@ -25,6 +25,32 @@ for src, dst in [
         shutil.copytree(src, dst, dirs_exist_ok=True)
 INNER
 
+python3 - "${REPO_ROOT}" "${GECKO_DIR}" <<'PYEOF'
+import re
+import shutil
+import sys
+from pathlib import Path
+
+src_root = Path(sys.argv[1])
+dst_root = Path(sys.argv[2])
+base_branding = dst_root / "browser/branding/unofficial"
+target_branding = dst_root / "browser/branding/oxygen"
+
+if base_branding.exists():
+    shutil.copytree(base_branding, target_branding, dirs_exist_ok=True)
+if (src_root / "browser/branding/oxygen").exists():
+    shutil.copytree(src_root / "browser/branding/oxygen", target_branding, dirs_exist_ok=True)
+
+for f in target_branding.rglob("*"):
+    if f.is_file() and f.suffix in {".dtd", ".ftl", ".properties", ".nsi", ".js", ".build"}:
+        content = f.read_text(encoding="utf-8", errors="ignore")
+        content = content.replace("browser/branding/unofficial", "browser/branding/oxygen")
+        if f.suffix in {".dtd", ".ftl", ".properties", ".nsi"}:
+            content = content.replace("Nightly", "Oxygen Browser")
+            content = re.sub(r'(?<!://)(?<!\.)\bMozilla\b(?!\.org)', "Oxygen Browser", content)
+        f.write_text(content, encoding="utf-8")
+PYEOF
+
 echo "[Oxygen] Applying Gecko integration patches..."
 while IFS= read -r patch; do
   [[ -z "${patch}" || "${patch}" == \#* ]] && continue
