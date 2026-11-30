@@ -1,3 +1,4 @@
+LOCAL_INCLUDES += ["/oxygen"]
 DEFINES["OXYGEN_GECKO_BUILD"] = True
 UNIFIED_SOURCES += [
     "browser/bookmarks/oxygen_bookmarks_store.cc",
@@ -15,5 +16,20 @@ UNIFIED_SOURCES += [
     "browser/update/oxygen_update_manager.cc",
     "browser/wallpapers/wallpaper_manager.cc",
 ]
-LOCAL_INCLUDES += ["/"]
+LOCAL_INCLUDES += []
 FINAL_LIBRARY = "xul"
+
+EXPORTS.oxygen.browser.bookmarks += ["browser/bookmarks/oxygen_bookmarks_store.h"]
+EXPORTS.oxygen.browser.downloads += ["browser/downloads/oxygen_download_manager.h"]
+EXPORTS.oxygen.browser.extensions += ["browser/extensions/oxygen_webextension_manager.h"]
+EXPORTS.oxygen.browser.history += ["browser/history/oxygen_history_store.h"]
+EXPORTS.oxygen.browser.net += ["browser/net/adblock_engine.h", "browser/net/oxygen_necko_channel_observer.h"]
+EXPORTS.oxygen.browser.performance += ["browser/performance/memory_saver.h"]
+EXPORTS.oxygen.browser.privacy += ["browser/privacy/tracker_protection.h"]
+EXPORTS.oxygen.browser.security += ["browser/security/oxygen_security.h"]
+EXPORTS.oxygen.browser.storage += ["browser/storage/sqlite_db.h", "browser/storage/sqlite_shim.h"]
+EXPORTS.oxygen.browser.themes += ["browser/themes/oxygen_theme_provider.h"]
+EXPORTS.oxygen.browser.ui.views += ["browser/ui/views/oxygen_shields_button.h"]
+EXPORTS.oxygen.browser.update += ["browser/update/oxygen_update_manager.h"]
+EXPORTS.oxygen.browser.wallpapers += ["browser/wallpapers/wallpaper_manager.h"]
+EXPORTS.oxygen.common += ["common/oxygen_constants.h"]
